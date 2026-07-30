@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TESKITTY - TEST HLASU</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!--
+  Debugging page for the voice path, reachable at /voicetest and not linked from
+  anywhere. It exists because "it sounded wrong" is not something you can act on:
+  this shows the control frames, the audio timing and the transcript, so a
+  problem can be pinned to a layer instead of guessed at.
+
+  You can also drive it by typing, which means the whole chain can be tested
+  without a microphone and without sitting in the car.
+-->
+
+<div class="wrap">
+
+  <div class="stage">
+    <div class="logo-box" id="logo-box" data-state="idle"></div>
+    <div class="status" id="status">PRIPRAVEN</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="title">TEST HLASU</span>
+      <span class="sub">ridici zpravy, casovani zvuku, prepis</span>
+    </div>
+
+    <div class="controls">
+      <button id="btn-connect" class="primary">PRIPOJIT</button>
+      <button id="btn-mic">MIKROFON: VYP</button>
+      <button id="btn-halfduplex">HALF-DUPLEX: ZAP</button>
+    </div>
+
+    <div class="controls">
+      <input id="text-in" class="text-in" type="text"
+             placeholder="napis zpravu a stisni Enter (mikrofon neni potreba)">
+    </div>
+
+    <div class="stats" id="stats">
+      <span>tahy: <b id="s-turns">0</b></span>
+      <span>chunky: <b id="s-chunks">0</b></span>
+      <span>zvuk: <b id="s-audio">0.0</b> s</span>
+      <span>prijem: <b id="s-wall">0.0</b> s</span>
+      <span>pomer: <b id="s-ratio">-</b></span>
+    </div>
+
+    <div class="log" id="log"></div>
+  </div>
+
+</div>
+
+<!--
+  Version query strings are here because a stale cached kitt-audio.js once threw
+  "beginTurn is not a function", which surfaced as a bogus "invalid JSON" line and
+  cost a debugging round. Bump v= when these files change.
+-->
+<script src="/static/tesla-led.js?v=7"></script>
+<script src="/static/visualizer.js?v=7"></script>
+<script src="/static/kitt-player.js?v=11"></script>
+<script src="/static/kitt-audio.js?v=7"></script>
+<script src="/static/voicetest.js?v=10"></script>
+
+
+
+
+</body>
+</html>

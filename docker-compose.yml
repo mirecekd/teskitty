@@ -1,0 +1,41 @@
+services:
+  teskitty:
+    build: .
+    image: ghcr.io/mirecekd/teskitty:latest
+    container_name: teskitty
+    restart: unless-stopped
+
+    # Host networking is required for WebRTC, not a convenience.
+    # aiortc binds random ephemeral UDP ports for RTP; in bridge mode those
+    # ports are not published, so ICE would gather a useless candidate and the
+    # audio connection would never establish. Host mode lets the media flow.
+    #
+    # Because of host mode there is no "ports:" mapping - the app listens
+    # directly on the host at PORT on 0.0.0.0.
+    network_mode: host
+
+    env_file:
+      - .env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=${PORT:-5443}
+      # Serve TLS straight from the container with a self-signed certificate.
+      # Needed because getUserMedia and WebRTC refuse to work over plain HTTP.
+      # Put this behind a reverse proxy with a real certificate instead when
+      # you want the Tesla browser to accept it without complaints.
+      - USE_HTTPS=${USE_HTTPS:-true}
+      # Written into the certificate SAN so the browser does not also complain
+      # about a name mismatch.
+      - PUBLIC_IP=${PUBLIC_IP:-}
+      - PUBLIC_DOMAIN=${PUBLIC_DOMAIN:-}
+
+    volumes:
+      # Diagnostic reports plus the session secret - keeps you logged in
+      # across restarts.
+      - ./data:/app/data
+      # Reusing the certificate keeps its fingerprint stable, so the browser
+      # warning only has to be accepted once.
+      - ./certs:/app/certs
+      # MCP server list, mounted so tools can be added without rebuilding.
+      - ./mcp_servers.json:/app/mcp_servers.json:ro
+

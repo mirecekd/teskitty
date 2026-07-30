@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <title>TESKITTY</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css?v=13">
+</head>
+<body>
+
+<!--
+  Minimal KITT screen: the talking mark, a status line, and one button.
+  Press MLUVIT, talk, press UKONCIT. Nothing else to fiddle with.
+-->
+
+<div class="wrap solo">
+  <div class="stage">
+    <div class="logo-box" id="logo-box" data-state="idle"></div>
+    <div class="status" id="status">PRIPRAVEN</div>
+    <div class="controls solo-controls">
+      <button id="btn-talk" class="primary">MLUVIT</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bump v= when any of these change; a stale cached copy is very hard to spot. -->
+<script src="/static/tesla-led.js?v=7"></script>
+<script src="/static/visualizer.js?v=7"></script>
+<script src="/static/kitt-player.js?v=11"></script>
+<script src="/static/kitt-audio.js?v=7"></script>
+<script src="/static/kitt.js?v=12"></script>
+
+<script>
+  (function () {
+    "use strict";
+
+    window.Visualizer.init(document.getElementById("logo-box"));
+
+    var btnTalk = document.getElementById("btn-talk");
+
+    window.Kitt.init({
+      statusEl: document.getElementById("status"),
+    });
+
+    // MLUVIT / UKONCIT - the one control that matters while driving.
+    btnTalk.addEventListener("click", function () {
+      if (window.Kitt.isRunning()) {
+        window.Kitt.stop();
+        btnTalk.textContent = "MLUVIT";
+        return;
+      }
+      btnTalk.disabled = true;
+      window.Kitt.start()
+        .then(function () { btnTalk.textContent = "UKONCIT"; })
+        .catch(function () { btnTalk.textContent = "MLUVIT"; })
+        .then(function () { btnTalk.disabled = false; });
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <title>TESKITTY - PRIHLASENI</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="login-head">
+      <span class="title">TESKITTY</span>
+      <span class="sub">Prihlaseni</span>
+    </div>
+
+    <!-- Autocomplete stays on: the point is that the car remembers this. -->
+    <form method="POST" id="login-form">
+      <input type="text" name="username" id="username" placeholder="UZIVATEL"
+             autocomplete="username" autocapitalize="off" autocorrect="off"
+             spellcheck="false" required>
+      <input type="password" name="password" id="password" placeholder="HESLO"
+             autocomplete="current-password" required>
+      <button type="submit" class="primary">PRIHLASIT</button>
+    </form>
+
+    <div class="login-note" id="error-note">Neplatne prihlasovaci udaje.</div>
+    <div class="login-hint">Prihlaseni zustane platne rok, i po restartu serveru.</div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    var params = new URLSearchParams(window.location.search);
+
+    // Show the error only when the server redirected back with ?error=1
+    if (params.get("error")) {
+      document.getElementById("error-note").classList.add("visible");
+    }
+
+    // Preserve the original destination through the POST.
+    var next = params.get("next");
+    if (next && next.charAt(0) === "/") {
+      document.getElementById("login-form").action =
+        "/login?next=" + encodeURIComponent(next);
+    }
+
+    document.getElementById("username").focus();
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+python-multipart
+# Voice: direct google-genai drives Gemini Live; MCP tools execute on our side
+# via the mcp client (app/mcp_tools.py). Strands was dropped - its experimental
+# bidi layer hid the Live API's turn/interrupt signals.
+# Floor versions match what the code handles (mcp 2.x renamed several APIs;
+# app/mcp_tools.py has fallbacks for 1.x too, but keep envs consistent).
+google-genai>=2.15
+mcp>=2.0
