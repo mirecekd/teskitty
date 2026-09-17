@@ -8,8 +8,10 @@ function declarations and the results.
 
 import json
 import logging
+import os
 from contextlib import AsyncExitStack
 
+import httpx2
 from mcp import ClientSession
 
 # mcp renamed the helper between releases: <=1.29 exports streamablehttp_client,
@@ -54,6 +56,7 @@ class MCPToolRouter:
         self._stack = AsyncExitStack()
         # tool name -> ClientSession that owns it
         self._sessions: dict[str, ClientSession] = {}
+        self._policies: dict[str, dict] = {}
         self._declarations: list[dict] = []
 
     async def connect(self, config_file: str) -> None:
@@ -82,18 +85,32 @@ class MCPToolRouter:
     async def _connect_one(self, name: str, spec: dict) -> None:
         # ponytail: only streamable-http is implemented - it is the only
         # transport in mcp_servers.json. stdio can be added when needed.
-        url = spec.get("url")
+        url = spec.get("url") or os.getenv(spec.get("url_env", ""))
         if not url:
-            raise ValueError("only 'url' (streamable-http) servers are supported")
+            raise ValueError("MCP server URL is not configured")
+        if spec.get("path"):
+            url = f"{url.rstrip('/')}/{spec['path'].lstrip('/')}"
+
+        token = os.getenv(spec.get("token_env", ""))
+        client = None
+        if token:
+            client = httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"})
+            await self._stack.enter_async_context(client)
 
         # mcp 2.x yields (read, write); mcp 1.x yielded (read, write, get_session_id).
-        streams = await self._stack.enter_async_context(streamablehttp_client(url))
+        streams = await self._stack.enter_async_context(
+            streamablehttp_client(url, http_client=client)
+        )
         read, write = streams[0], streams[1]
         session = await self._stack.enter_async_context(ClientSession(read, write))
         await session.initialize()
 
         listed = await session.list_tools()
+        allowed_tools = spec.get("allowed_tools")
+        tool_policies = spec.get("tool_policies", {})
         for tool in listed.tools:
+            if allowed_tools and tool.name not in allowed_tools:
+                continue
             if tool.name in self._sessions:
                 logger.warning(f"MCP tool name collision '{tool.name}'; keeping first")
                 continue
@@ -102,10 +119,15 @@ class MCPToolRouter:
                 tool, "inputSchema", None
             )
             self._sessions[tool.name] = session
+            policy = tool_policies.get(tool.name, {})
+            self._policies[tool.name] = policy
+            description = tool.description or ""
+            if policy.get("allowed_names"):
+                description += " Allowed names: " + ", ".join(policy["allowed_names"])
             self._declarations.append(
                 {
                     "name": tool.name,
-                    "description": tool.description or "",
+                    "description": description,
                     "parameters": _sanitize_schema(schema or {}),
                 }
             )
@@ -121,6 +143,10 @@ class MCPToolRouter:
         session = self._sessions.get(name)
         if session is None:
             return {"error": f"Unknown tool: {name}"}
+        policy = self._policies.get(name, {})
+        allowed_names = policy.get("allowed_names")
+        if allowed_names and args.get("name") not in allowed_names:
+            return {"error": "This entity is not allowed"}
         try:
             result = await session.call_tool(name, args or {})
         except Exception as e:

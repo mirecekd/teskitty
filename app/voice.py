@@ -47,7 +47,18 @@ logger = logging.getLogger(__name__)
 
 
 def _live_config(tools: list[dict]) -> genai_types.LiveConnectConfig:
-    """Build the Live API session config."""
+    """Build the Live API session config.
+
+    Google's built-in google_search tool runs on Google's side, so it costs no
+    code here: it covers "what's in the news". Additive to the MCP
+    declarations.
+
+    url_context was dropped: Google's own docs list it as "Not supported" for
+    gemini-3.1-flash-live-preview (Live API only ships Search + function
+    calling for this model). It was accepted silently by the SDK, so "read me
+    this page" looked wired up but never actually worked.
+    """
+    tools = list(tools) + [{"google_search": {}}]
     return genai_types.LiveConnectConfig(
         response_modalities=["AUDIO"],
         system_instruction=SYSTEM_PROMPT,
@@ -59,7 +70,7 @@ def _live_config(tools: list[dict]) -> genai_types.LiveConnectConfig:
             ),
             language_code=GEMINI_LANGUAGE,
         ),
-        tools=tools or None,
+        tools=tools,
         # Transcripts of both directions drive the on-screen text.
         output_audio_transcription={},
         input_audio_transcription={},

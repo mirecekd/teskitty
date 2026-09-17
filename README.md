@@ -124,15 +124,17 @@ function declarations:
 ```
 
 Soubor je v compose připojený jako volume, takže přidání serveru nevyžaduje
-rebuild. Rozbitý MCP server hlasového asistenta nepoloží - KITT jen přijde
-o nástroje.
+rebuild. Home Assistant MCP používá `HA_URL` a `HA_TOK` pouze lokálně v
+kontejneru; Gemini dostává jen deklarace povolených funkcí a jejich výsledky.
+`allowed_tools` a `tool_policies.allowed_names` v `mcp_servers.json` omezují
+T.M.Y. na vybrané senzory, klima, garážová vrata a bránu. Rozbitý MCP server
+hlasového asistenta nepoloží - T.M.Y. jen přijde o nástroje.
 
 ### Half-duplex
 
-`static/kitt.js` má `HALF_DUPLEX = true`: dokud KITT mluví, mikrofon je zavřený.
-Bez toho se slyší z reproduktorů, odpovídá sám sobě a odpovědi se vrší - přesně
-tak zněl první pokus. Je to **přepínač, ne trvalé rozhodnutí**: až se v autě
-změří, jak dobrá je echo cancellation, dá se vypnout a získat pravý barge-in.
+`static/kitt.js` má `HALF_DUPLEX = true`: dokud TMY mluví, mikrofon je zavřený.
+Full-duplex test v autě selhal kvůli self-echu, takže barge-in je vědomě
+vypnutý a half-duplex je podporovaný režim.
 
 ## Nasazení
 

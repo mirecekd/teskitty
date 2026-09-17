@@ -14,10 +14,8 @@
 (function () {
   "use strict";
 
-  // Mute the microphone while KITT speaks. On a laptop the speakers feed
-  // straight back into the mic, he answers himself and the replies pile up.
-  // Set to false to test real barge-in once the car's echo cancellation is
-  // known to be good enough.
+  // Mute the microphone while TMY speaks. Full duplex caused unusable
+  // self-echo in the car, so half duplex is the supported mode.
   var HALF_DUPLEX = true;
 
   var ws = null;
@@ -56,7 +54,7 @@
         // measured - see HALF_DUPLEX below.
         if (HALF_DUPLEX) window.KittAudio.setMicMuted(true);
         window.Visualizer.attachAnalyser(window.KittAudio.getOutputAnalyser());
-        setStatus("KITT MLUVI", "speaking");
+        setStatus("TMY MLUVI", "speaking");
         break;
 
       case "listening":

@@ -104,7 +104,7 @@
 
         if (halfDuplex && micOn) window.KittAudio.setMicMuted(true);
         window.Visualizer.attachAnalyser(window.KittAudio.getOutputAnalyser());
-        setStatus("KITT MLUVI", "speaking");
+        setStatus("TMY MLUVI", "speaking");
         log("speaking (tah " + turns + ")", "info");
         break;
 
@@ -268,7 +268,7 @@
     this.textContent = "HALF-DUPLEX: " + (halfDuplex ? "ZAP" : "VYP");
     log(
       halfDuplex
-        ? "half-duplex zapnut - mikrofon se muti, kdyz KITT mluvi"
+        ? "half-duplex zapnut - mikrofon se muti, kdyz TMY mluvi"
         : "half-duplex vypnut - test barge-in, hrozi self-echo",
       "info"
     );

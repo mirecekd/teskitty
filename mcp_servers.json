@@ -1,9 +1,82 @@
 {
   "mcpServers": {
-    "aws-knowledge": {
-      "url": "https://knowledge-mcp.global.api.aws",
+    "home-assistant": {
+      "url_env": "HA_URL",
+      "path": "/api/mcp",
+      "token_env": "HA_TOK",
       "transport": "streamable-http",
-      "continue_on_error": true
+      "continue_on_error": true,
+      "allowed_tools": [
+        "GetLiveContext",
+        "HassClimateSetTemperature",
+        "HassTurnOn",
+        "HassTurnOff"
+      ],
+      "tool_policies": {
+        "GetLiveContext": {
+          "allowed_names": [
+            "Tesla Model Y Dojezd na baterii",
+            "Tesla Model Y Úroveň baterie",
+            "Tesla Model Y Venkovní teplota",
+            "Tesla Model Y Vnitřní teplota",
+            "Tesla Model Y Klimatizační zařízení",
+            "Tesla Model Y Umístění",
+            "Tesla Model Y Trasa",
+            "Tesla Model Y Čas do příjezdu",
+            "Tesla Model Y Vzdálenost do příjezdu",
+            "Tesla Model Y Stav",
+            "Tesla Model Y Uživatel přítomen",
+            "Tesla Model Y Přední dveře řidiče",
+            "Tesla Model Y Přední dveře spolujezdce",
+            "Tesla Model Y Zadní dveře řidiče",
+            "Tesla Model Y Zadní dveře spolujezdce",
+            "Tesla Model Y Přední okno řidiče",
+            "Tesla Model Y Přední okno spolujezdce",
+            "Tesla Model Y Zadní okno řidiče",
+            "Tesla Model Y Zadní okno spolujezdce",
+            "Tesla Model Y Frunk",
+            "Tesla Model Y Kufr",
+            "Tesla Model Y Okna",
+            "Tesla Model Y Dvířka nabíjecího portu",
+            "Tesla Model Y Zámek",
+            "Tesla Model Y Nabíjecí kabel",
+            "Tesla Model Y Nabíjení",
+            "Tesla Model Y Čas do plného nabití",
+            "Tesla Model Y Výkon nabíječky",
+            "Tesla Model Y Proud nabíječky",
+            "Tesla Model Y Sazba nabíjení",
+            "Tesla Model Y Dodaná energie baterie",
+            "Tesla Model Y Počítadlo kilometrů",
+            "Forecast Home",
+            "Forecast Ostrava",
+            "alojz",
+            "CHMU, Ostrava-Poruba, Moravskoslezsky, Czech Republic Index kvality ovzduší",
+            "Dojezd na WiGym",
+            "Kdy vyrazit pro Leňu",
+            "Garážová vrata",
+            "Spustit bránu",
+            "switch.kotel"
+          ]
+        },
+        "HassClimateSetTemperature": {
+          "allowed_names": ["Tesla Model Y Klimatizační zařízení"]
+        },
+        "HassTurnOn": {
+          "allowed_names": [
+            "Tesla Model Y Klimatizační zařízení",
+            "Garážová vrata",
+            "Spustit bránu",
+            "switch.kotel"
+          ]
+        },
+        "HassTurnOff": {
+          "allowed_names": [
+            "Tesla Model Y Klimatizační zařízení",
+            "Garážová vrata",
+            "Spustit bránu"
+          ]
+        }
+      }
     }
   }
 }

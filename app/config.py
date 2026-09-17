@@ -18,11 +18,11 @@ os.makedirs(DATA_DIR, exist_ok=True)
 # Verified working 2026-07-30: Czech audio out, MCP tool calls firing.
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
-# All Live API models are preview - there is no GA one.
-GEMINI_LIVE_MODEL = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.1-flash-live-preview")
+# Gemini 3.8 Live is GA and tuned for low-latency conversational audio.
+GEMINI_LIVE_MODEL = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
 
-# Charon is the deepest of the prebuilt voices, closest to KITT.
-GEMINI_VOICE = os.getenv("GEMINI_VOICE", "Charon")
+# Algieba is a smooth prebuilt voice selected for T.M.Y.
+GEMINI_VOICE = os.getenv("GEMINI_VOICE", "Algieba")
 
 # Czech is supported for native-audio output on the Gemini API (not on Vertex).
 GEMINI_LANGUAGE = os.getenv("GEMINI_LANGUAGE", "cs-CZ")
